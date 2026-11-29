@@ -51,7 +51,7 @@
     <!-- Right-aligned Vertical Thumbnail Carousel -->
     <div class="bottom-carousel-container right-aligned">
         <swiper-container #thumbsSwiper class="thumbs-swiper" init="false">
-            <swiper-slide *ngFor="let img of images; let i = index">
+            <swiper-slide *ngFor="let img of images; let i = index" [attr.data-index]="i">
                 <div class="thumbnail-card" [class.active]="i === activeIndex" (click)="setActiveSlide(i)">
                     <div class="thumb-img-container">
                         <img *ngIf="!isVideo(img.url)" [src]="img.url" [alt]="img.title" class="thumb-image" />

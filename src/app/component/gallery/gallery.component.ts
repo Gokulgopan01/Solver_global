@@ -114,6 +114,17 @@ export class GalleryComponent implements OnInit, AfterViewInit {
     });
     thumbsEl.initialize();
 
+    // Click support for all thumb slides including Swiper loop clones
+    thumbsEl.addEventListener('click', (e: MouseEvent) => {
+      const slide = (e.target as HTMLElement).closest('swiper-slide');
+      if (slide) {
+        const idxAttr = slide.getAttribute('data-swiper-slide-index') || slide.getAttribute('data-index');
+        if (idxAttr !== null) {
+          this.setActiveSlide(parseInt(idxAttr, 10));
+        }
+      }
+    });
+
     // Configure Main Swiper — fade effect so there's no translate fighting GSAP
     Object.assign(mainEl, {
       effect: 'fade',
@@ -182,10 +193,13 @@ export class GalleryComponent implements OnInit, AfterViewInit {
       this.activeIndex = swiper.realIndex;
       this.selectedImageUrl = this.images[this.activeIndex].url;
 
-      // Sync bottom thumbnail carousel
+      // Sync bottom thumbnail carousel position
       if (thumbsEl.swiper) {
         thumbsEl.swiper.slideToLoop(this.activeIndex);
       }
+
+      // Update active state on all slides including clones
+      this.updateThumbnailsActiveState(this.activeIndex);
 
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         animateSlideOut(swiper.slides[swiper.previousIndex]);
@@ -195,10 +209,31 @@ export class GalleryComponent implements OnInit, AfterViewInit {
 
     // Initial animation for slide 0
     setTimeout(() => {
+      this.updateThumbnailsActiveState(0);
       if (mainEl.swiper) {
         animateSlideIn(mainEl.swiper.slides[mainEl.swiper.activeIndex]);
       }
     }, 120);
+  }
+
+  updateThumbnailsActiveState(realIndex: number) {
+    const thumbsEl = this.thumbsSwiperRef?.nativeElement;
+    if (!thumbsEl) return;
+
+    // Query all swiper-slide elements (including Swiper's loop clones)
+    const slides = thumbsEl.querySelectorAll('swiper-slide');
+    slides.forEach((slide: HTMLElement) => {
+      const slideIdxAttr = slide.getAttribute('data-swiper-slide-index');
+      const idx = slideIdxAttr !== null ? parseInt(slideIdxAttr, 10) : parseInt(slide.getAttribute('data-index') || '-1', 10);
+      const card = slide.querySelector('.thumbnail-card');
+      if (card) {
+        if (idx === realIndex) {
+          card.classList.add('active');
+        } else {
+          card.classList.remove('active');
+        }
+      }
+    });
   }
 
   setActiveSlide(index: number) {
@@ -206,6 +241,7 @@ export class GalleryComponent implements OnInit, AfterViewInit {
     if (mainSwiper) {
       mainSwiper.slideToLoop(index);
     }
+    this.updateThumbnailsActiveState(index);
   }
 
   slidePrev() {
