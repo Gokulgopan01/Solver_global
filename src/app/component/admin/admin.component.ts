@@ -21,7 +21,7 @@ export class AdminComponent implements OnInit {
   public showEnquiryModal = false;
   public selectedEnquiry: any = null;
 
-  public typeFilter: 'All' | 'job' | 'study' | 'Agency' = 'All';
+  public typeFilter: 'All' | 'job' | 'study' | 'Agency' | 'Enquiry' = 'All';
   public statusFilter: string = 'All';
   public searchTerm: string = '';
   public showFilterDropdown: boolean = false;
@@ -29,6 +29,10 @@ export class AdminComponent implements OnInit {
 
   public showNoteBox: boolean = false;
   public applicantNote: string = '';
+
+  public isRefreshing: boolean = false;
+  public refreshDone: boolean = false;
+  private refreshDoneTimer: any = null;
 
   public statusList = [
     { label: 'New', value: 'New', color: 'green' },
@@ -72,7 +76,7 @@ export class AdminComponent implements OnInit {
     });
   }
 
-  setTypeFilter(type: 'All' | 'job' | 'study' | 'Agency') {
+  setTypeFilter(type: 'All' | 'job' | 'study' | 'Agency' | 'Enquiry') {
     this.typeFilter = type;
   }
 
@@ -247,17 +251,28 @@ export class AdminComponent implements OnInit {
   }
 
   loadEnquiries() {
+    this.isRefreshing = true;
+    this.refreshDone = false;
+    if (this.refreshDoneTimer) {
+      clearTimeout(this.refreshDoneTimer);
+      this.refreshDoneTimer = null;
+    }
     supabase
       .from('enquiries')
       .select('*')
       .order('created_at', { ascending: false })
       .then(({ data, error }) => {
+        this.isRefreshing = false;
         if (error) {
           console.error('Error fetching enquiries:', error);
           return;
         }
         this.enquiries = data || [];
         this.enquiryCount = this.enquiries.length;
+        this.refreshDone = true;
+        this.refreshDoneTimer = setTimeout(() => {
+          this.refreshDone = false;
+        }, 2500);
       });
   }
 

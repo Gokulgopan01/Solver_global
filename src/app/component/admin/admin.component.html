@@ -24,8 +24,9 @@
 
       <!-- Right Action Buttons -->
       <div class="header-actions">
-        <button class="btn-refresh" (click)="loadEnquiries()">
-          <i class="fas fa-sync-alt"></i> Refresh Data
+        <button class="btn-refresh" [class.refreshing]="isRefreshing" [class.refresh-done]="refreshDone" (click)="loadEnquiries()" [disabled]="isRefreshing">
+          <i class="fas" [ngClass]="isRefreshing ? 'fa-sync-alt spin' : (refreshDone ? 'fa-check-circle' : 'fa-sync-alt')"></i>
+          <span>{{ isRefreshing ? 'Refreshing...' : (refreshDone ? 'Up to date!' : 'Refresh Data') }}</span>
         </button>
         <button class="btn-logout" (click)="logout()">
           <i class="fas fa-sign-out-alt"></i> Logout
@@ -48,6 +49,9 @@
         </button>
         <button class="pill-btn" [class.active]="typeFilter === 'Agency'" (click)="setTypeFilter('Agency')">
           Agency
+        </button>
+        <button class="pill-btn" [class.active]="typeFilter === 'Enquiry'" (click)="setTypeFilter('Enquiry')">
+          Enquiry
         </button>
       </div>
 
@@ -139,6 +143,11 @@
                   <span class="detail-line">Service: {{ eq.job_preference || 'N/A' }}</span>
                   <span class="detail-line" *ngIf="eq.worker_requirement">Req: {{ eq.worker_requirement }}</span>
                 </div>
+                <div class="details-stack" *ngIf="eq.enquiry_type === 'Enquiry'">
+                  <span class="detail-line">State: {{ eq.country || 'N/A' }}</span>
+                  <span class="detail-line">Type: {{ eq.job_preference || 'N/A' }}</span>
+                  <span class="detail-line" *ngIf="eq.worker_requirement">Req: {{ eq.worker_requirement }}</span>
+                </div>
               </td>
               <td>
                 <span class="status-badge" [ngClass]="'status-' + ((eq.status || 'new') | lowercase)">
@@ -222,7 +231,7 @@
           <div class="title-with-badge">
             <h2>View Application Details</h2>
             <span class="application-type-badge" [ngClass]="'badge-' + selectedEnquiry.enquiry_type">
-              {{ selectedEnquiry.enquiry_type === 'study' ? '🎓 STUDY ABROAD' : (selectedEnquiry.enquiry_type === 'Agency' ? '🤝 AGENCY PARTNERSHIP' : '💼 JOB APPLICATION') }}
+              {{ selectedEnquiry.enquiry_type === 'study' ? '🎓 STUDY ABROAD' : (selectedEnquiry.enquiry_type === 'Agency' ? '🤝 AGENCY PARTNERSHIP' : (selectedEnquiry.enquiry_type === 'Enquiry' ? '📋 ENQUIRY' : '💼 JOB APPLICATION')) }}
             </span>
           </div>
           <p>Complete information about the applicant and their application.</p>
@@ -416,6 +425,33 @@
           </div>
         </div>
 
+        <!-- 5. Enquiry Details Card (when type === 'Enquiry') -->
+        <div class="modal-section-card" *ngIf="selectedEnquiry.enquiry_type === 'Enquiry'">
+          <div class="section-card-header">
+            <i class="fas fa-clipboard-list section-icon"></i>
+            <h4>Enquiry Details</h4>
+          </div>
+          <div class="section-grid">
+            <div class="grid-field full-width" *ngIf="selectedEnquiry.job_preference">
+              <span class="field-label">Job / Accommodation Type</span>
+              <span class="field-value preference-pill">{{ selectedEnquiry.job_preference }}</span>
+            </div>
+            <div class="grid-field full-width" *ngIf="selectedEnquiry.worker_requirement">
+              <span class="field-label">Job / Accommodation Requirement</span>
+              <span class="field-value preference-pill" style="background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0;">
+                <i class="fas fa-user-check"></i> {{ selectedEnquiry.worker_requirement }}
+              </span>
+            </div>
+            <div class="grid-field full-width" *ngIf="selectedEnquiry.country">
+              <span class="field-label">Hungary State / Location</span>
+              <span class="field-value">{{ selectedEnquiry.country }}</span>
+            </div>
+            <div class="grid-field full-width" *ngIf="selectedEnquiry.message">
+              <span class="field-label">Message / Notes</span>
+              <span class="field-value multiline-box">{{ selectedEnquiry.message }}</span>
+            </div>
+          </div>
+        </div>
 
       </div>
 

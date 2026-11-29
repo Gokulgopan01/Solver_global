@@ -705,9 +705,9 @@ $font-heading: var(--font-heading, 'Outfit', sans-serif);
 // 4. ACCOMMODATION
 // ----------------------------------------------------
 .accommodation-section {
-    @include section-space;
     background: $bg-alt;
     border-block: 1px solid $border;
+    @include section-space;
 
     .acc-grid {
         @include grid(3);
@@ -880,8 +880,8 @@ $font-heading: var(--font-heading, 'Outfit', sans-serif);
         }
 
         .form-title {
-            @include heading;
             margin: 0 0 14px;
+            @include heading;
         }
 
         .form-desc {
