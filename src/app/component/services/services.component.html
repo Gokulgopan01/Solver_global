@@ -235,11 +235,11 @@
 
                             <!-- 2. Agency Phone Number -->
                             <div class="form-group">
-                                <label>AGENCY NUMBER <span class="req">*</span></label>
+                                <label>Enter Agency Phone Number <span class="req">*</span></label>
                                 <div class="input-wrap">
                                     <i class="fas fa-phone-alt"></i>
                                     <input type="tel" formControlName="agencyPhone"
-                                        placeholder="+36... / +91... / +977...">
+                                        placeholder="Add with your country code ..">
                                 </div>
                                 @if (agencyForm.get('agencyPhone')?.touched && agencyForm.get('agencyPhone')?.invalid) {
                                 <span class="err-text">Agency phone number is required</span>
@@ -348,7 +348,7 @@
 
                         </div>
 
-                        <button type="submit" class="btn-submit-agency" [disabled]="agencyForm.invalid">
+                        <button type="submit" class="btn-submit-agency">
                             SUBMIT AGENCY REQUEST <i class="fas fa-paper-plane"></i>
                         </button>
 

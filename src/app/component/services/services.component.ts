@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { NotificationService } from '../../services/notification.service';
+import { supabase } from '../../supabase.client';
 
 @Component({
   selector: 'app-services',
@@ -203,19 +204,56 @@ export class ServicesComponent implements OnInit {
     }
   }
 
-  onSubmit() {
-    if (this.agencyForm.valid) {
-      this.notificationService.showLoading('Submitting agency inquiry...', 'Sending Inquiry');
-      setTimeout(() => {
-        this.notificationService.showSuccess(
-          'Thank you! Your agency inquiry has been received. Our Hungary partnership director will contact you within 24 hours.',
-          'Inquiry Confirmed!'
-        );
-        this.agencyForm.reset();
-      }, 700);
-    } else {
+  async onSubmit() {
+    if (this.agencyForm.invalid) {
       this.agencyForm.markAllAsTouched();
       this.notificationService.showError('Please complete all required fields marked with *');
+      return;
+    }
+
+    const form = this.agencyForm.value;
+
+    this.notificationService.showLoading('Submitting agency inquiry...', 'Sending Agency Request');
+
+    try {
+      const workerReqParts: string[] = [];
+      if (form.jobType) workerReqParts.push(form.jobType);
+      if (form.accommodationType) workerReqParts.push(form.accommodationType);
+      const workerRequirement = workerReqParts.length > 0 ? workerReqParts.join(' | ') : null;
+
+      const { data, error } = await supabase
+        .from('enquiries')
+        .insert([
+          {
+            enquiry_type: 'Agency',
+            full_name: form.agencyName,
+            phone_number: form.agencyPhone,
+            email: form.email,
+            country: form.place,
+            job_preference: form.serviceNeeded,
+            worker_requirement: workerRequirement,
+            message: form.message || null,
+            status: 'New',
+            created_at: new Date().toISOString()
+          }
+        ])
+        .select();
+
+      if (error) {
+        console.error('Supabase agency inquiry error:', error);
+        this.notificationService.showError('Submission failed: ' + (error.message || 'Database error'));
+        return;
+      }
+
+      this.notificationService.showSuccess(
+        'Thank you! Your agency inquiry has been received. Our Hungary partnership director will contact you within 24 hours.',
+        'Inquiry Confirmed!'
+      );
+
+      this.agencyForm.reset();
+    } catch (err: any) {
+      console.error('Unexpected agency inquiry error:', err);
+      this.notificationService.showError('An unexpected error occurred while submitting.');
     }
   }
 }

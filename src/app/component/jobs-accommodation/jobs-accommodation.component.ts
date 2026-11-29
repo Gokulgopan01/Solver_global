@@ -270,16 +270,22 @@ export class JobsAccommodationComponent implements OnInit {
       const form = this.supportForm.value;
 
       try {
+        const workerReqParts: string[] = [];
+        if (form.jobType) workerReqParts.push(form.jobType);
+        if (form.accommodationType) workerReqParts.push(form.accommodationType);
+        const workerRequirement = workerReqParts.length > 0 ? workerReqParts.join(' | ') : null;
+
         await supabase
           .from('enquiries')
           .insert([
             {
-              enquiry_type: 'job',
+              enquiry_type: 'Enquiry',
               full_name: form.name,
               phone_number: form.phone,
               email: form.email,
               country: form.place || 'Hungary',
-              job_preference: `${form.serviceNeeded || 'General'}${form.jobType ? ' - ' + form.jobType : ''}${form.accommodationType ? ' (' + form.accommodationType + ')' : ''}`,
+              job_preference: form.serviceNeeded || 'General',
+              worker_requirement: workerRequirement,
               message: form.message || `Service requested: ${form.serviceNeeded} in ${form.place}`,
               status: 'New',
               created_at: new Date().toISOString()

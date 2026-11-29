@@ -21,7 +21,7 @@ export class AdminComponent implements OnInit {
   public showEnquiryModal = false;
   public selectedEnquiry: any = null;
 
-  public typeFilter: 'All' | 'job' | 'study' = 'All';
+  public typeFilter: 'All' | 'job' | 'study' | 'Agency' = 'All';
   public statusFilter: string = 'All';
   public searchTerm: string = '';
   public showFilterDropdown: boolean = false;
@@ -58,19 +58,21 @@ export class AdminComponent implements OnInit {
       const job = (eq.job_preference || '').toLowerCase();
       const course = (eq.interested_course || '').toLowerCase();
       const country = (eq.country || '').toLowerCase();
+      const workerReq = (eq.worker_requirement || '').toLowerCase();
 
       const searchMatch = name.includes(term) ||
         email.includes(term) ||
         phone.includes(term) ||
         job.includes(term) ||
         course.includes(term) ||
-        country.includes(term);
+        country.includes(term) ||
+        workerReq.includes(term);
 
       return typeMatch && statusMatch && searchMatch;
     });
   }
 
-  setTypeFilter(type: 'All' | 'job' | 'study') {
+  setTypeFilter(type: 'All' | 'job' | 'study' | 'Agency') {
     this.typeFilter = type;
   }
 

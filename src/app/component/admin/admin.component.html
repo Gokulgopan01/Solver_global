@@ -46,6 +46,9 @@
         <button class="pill-btn" [class.active]="typeFilter === 'study'" (click)="setTypeFilter('study')">
           Study
         </button>
+        <button class="pill-btn" [class.active]="typeFilter === 'Agency'" (click)="setTypeFilter('Agency')">
+          Agency
+        </button>
       </div>
 
       <!-- Search Input & Filter Dropdown -->
@@ -90,6 +93,7 @@
             </div>
           </div>
         </div>
+
       </div>
     </div>
 
@@ -129,6 +133,11 @@
                 <div class="details-stack" *ngIf="eq.enquiry_type === 'study'">
                   <span class="detail-line">Level: {{ eq.program_level || 'N/A' }}</span>
                   <span class="detail-line">Course: {{ eq.interested_course || 'N/A' }}</span>
+                </div>
+                <div class="details-stack" *ngIf="eq.enquiry_type === 'Agency'">
+                  <span class="detail-line">State: {{ eq.country || 'N/A' }}</span>
+                  <span class="detail-line">Service: {{ eq.job_preference || 'N/A' }}</span>
+                  <span class="detail-line" *ngIf="eq.worker_requirement">Req: {{ eq.worker_requirement }}</span>
                 </div>
               </td>
               <td>
@@ -213,7 +222,7 @@
           <div class="title-with-badge">
             <h2>View Application Details</h2>
             <span class="application-type-badge" [ngClass]="'badge-' + selectedEnquiry.enquiry_type">
-              {{ selectedEnquiry.enquiry_type === 'study' ? '🎓 STUDY ABROAD' : '💼 JOB APPLICATION' }}
+              {{ selectedEnquiry.enquiry_type === 'study' ? '🎓 STUDY ABROAD' : (selectedEnquiry.enquiry_type === 'Agency' ? '🤝 AGENCY PARTNERSHIP' : '💼 JOB APPLICATION') }}
             </span>
           </div>
           <p>Complete information about the applicant and their application.</p>
@@ -294,6 +303,7 @@
           </div>
         </div>
 
+
         <!-- Remaining Details Bottom Cards -->
         
         <!-- 1. Personal Information Card -->
@@ -336,6 +346,7 @@
           </div>
         </div>
 
+
         <!-- 2. Job Details Card (when type === 'job') -->
         <div class="modal-section-card" *ngIf="selectedEnquiry.enquiry_type === 'job'">
           <div class="section-card-header">
@@ -353,6 +364,7 @@
             </div>
           </div>
         </div>
+
 
         <!-- 3. Study Details Card (when type === 'study') -->
         <div class="modal-section-card" *ngIf="selectedEnquiry.enquiry_type === 'study'">
@@ -375,6 +387,35 @@
             </div>
           </div>
         </div>
+
+        <!-- 4. Agency Request Card (when type === 'Agency') -->
+        <div class="modal-section-card" *ngIf="selectedEnquiry.enquiry_type === 'Agency'">
+          <div class="section-card-header">
+            <i class="fas fa-handshake section-icon"></i>
+            <h4>Agency Service Request Details</h4>
+          </div>
+          <div class="section-grid">
+            <div class="grid-field full-width" *ngIf="selectedEnquiry.job_preference">
+              <span class="field-label">Service Needed</span>
+              <span class="field-value preference-pill">{{ selectedEnquiry.job_preference }}</span>
+            </div>
+            <div class="grid-field full-width" *ngIf="selectedEnquiry.worker_requirement">
+              <span class="field-label">Worker / Accommodation Requirement</span>
+              <span class="field-value preference-pill" style="background: #fef3c7; color: #b45309; border: 1px solid #fde68a;">
+                <i class="fas fa-user-check"></i> {{ selectedEnquiry.worker_requirement }}
+              </span>
+            </div>
+            <div class="grid-field full-width" *ngIf="selectedEnquiry.country">
+              <span class="field-label">Hungary State / Location</span>
+              <span class="field-value">{{ selectedEnquiry.country }}</span>
+            </div>
+            <div class="grid-field full-width" *ngIf="selectedEnquiry.message">
+              <span class="field-label">Agency Notes / Message</span>
+              <span class="field-value multiline-box">{{ selectedEnquiry.message }}</span>
+            </div>
+          </div>
+        </div>
+
 
       </div>
 
@@ -414,6 +455,7 @@
           </div>
         </div>
 
+
         <!-- Quick Actions Card (All three action items from picture) -->
         <div class="sidebar-box">
           <div class="sidebar-header-with-icon">
@@ -446,6 +488,7 @@
             </div>
           </div>
         </div>
+
 
       </div>
 

@@ -469,6 +469,12 @@
     background: #f3e8ff;
     color: #a855f7;
   }
+
+  &.type-Agency,
+  &.type-agency {
+    background: #fef3c7;
+    color: #d97706;
+  }
 }
 
 /* Status Badges */
@@ -974,6 +980,13 @@
                 color: #9333ea;
                 border: 1px solid #e9d5ff;
               }
+
+              &.badge-Agency,
+              &.badge-agency {
+                background: #fef3c7;
+                color: #d97706;
+                border: 1px solid #fde68a;
+              }
             }
           }
 
@@ -1228,6 +1241,12 @@
                   &.type-study {
                     background: #f3e8ff;
                     color: #9333ea;
+                  }
+
+                  &.type-Agency,
+                  &.type-agency {
+                    background: #fef3c7;
+                    color: #d97706;
                   }
                 }
 
