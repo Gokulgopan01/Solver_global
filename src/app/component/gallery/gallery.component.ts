@@ -102,7 +102,7 @@ export class GalleryComponent implements OnInit, AfterViewInit {
     const mainEl = this.mainSwiperRef.nativeElement;
     const thumbsEl = this.thumbsSwiperRef.nativeElement;
 
-    // Configure Thumbs Swiper as horizontal at bottom-right
+    // Configure Thumbs Swiper (bottom cards — untouched)
     Object.assign(thumbsEl, {
       direction: 'horizontal',
       slidesPerView: 4,
@@ -114,101 +114,91 @@ export class GalleryComponent implements OnInit, AfterViewInit {
     });
     thumbsEl.initialize();
 
-    // Configure Main Swiper with autoplay
+    // Configure Main Swiper — fade effect so there's no translate fighting GSAP
     Object.assign(mainEl, {
-      effect: 'creative',
-
-      creativeEffect: {
-        prev: {
-          shadow: true,
-          translate: ['-20%', 0, -400],
-          opacity: 0,
-        },
-        next: {
-          translate: ['100%', 0, 0],
-          opacity: 1,
-        },
-      },
-
-      speed: 1200,
+      effect: 'fade',
+      fadeEffect: { crossFade: true },
+      speed: 900,
       loop: true,
       autoplay: {
-        delay: 5000,
-        disableOnInteraction: false
+        delay: 5500,
+        disableOnInteraction: false,
       },
     });
     mainEl.initialize();
 
-    // Listen to slide changes to update activeIndex, selectedImageUrl and sync thumbs swiper
+    // ── Animate the INCOMING slide only via GSAP ──────────────────────────────
+    const animateSlideIn = (slide: Element | null) => {
+      if (!slide) return;
+
+      const bg = slide.querySelector<HTMLElement>('.full-bg-img, .full-bg-video');
+      const sub = slide.querySelector<HTMLElement>('.slide-subheading');
+      const heading = slide.querySelector<HTMLElement>('.slide-heading');
+      const desc = slide.querySelector<HTMLElement>('.slide-description');
+
+      // Reset everything first so it doesn't inherit a stale state
+      if (bg) gsap.set(bg, { scale: 1.08, clearProps: 'filter,opacity' });
+
+      // 1. Subtle Ken Burns: image drifts from 1.08 → 1.0
+      if (bg) {
+        gsap.to(bg, {
+          scale: 1,
+          duration: 7,
+          ease: 'none',
+          overwrite: true,
+        });
+      }
+
+      // 2. Staggered text: clip-path wipe up + fade
+      const textEls = [sub, heading, desc].filter(Boolean) as HTMLElement[];
+      gsap.set(textEls, { opacity: 0, y: 28, clipPath: 'inset(100% 0 0 0)' });
+      gsap.to(textEls, {
+        opacity: 1,
+        y: 0,
+        clipPath: 'inset(0% 0 0 0)',
+        duration: 0.9,
+        stagger: 0.13,
+        ease: 'power3.out',
+        delay: 0.15,
+        overwrite: true,
+      });
+    };
+
+    // ── Animate the OUTGOING slide (quick fade-out text) ─────────────────────
+    const animateSlideOut = (slide: Element | null) => {
+      if (!slide) return;
+      const textEls = slide.querySelectorAll<HTMLElement>('.slide-subheading, .slide-heading, .slide-description');
+      gsap.to(textEls, {
+        opacity: 0,
+        y: -16,
+        duration: 0.3,
+        ease: 'power2.in',
+        overwrite: true,
+      });
+    };
+
     mainEl.addEventListener('swiperslidechange', (event: any) => {
       const swiper = event.detail[0];
       this.activeIndex = swiper.realIndex;
       this.selectedImageUrl = this.images[this.activeIndex].url;
 
-      // Sync thumbs swiper manually so the active thumbnail is always the first one visible
+      // Sync bottom thumbnail carousel
       if (thumbsEl.swiper) {
         thumbsEl.swiper.slideToLoop(this.activeIndex);
       }
 
-      // GSAP Animations for modern, premium transitions
-      const activeSlide = swiper.slides[swiper.activeIndex];
-      const previousSlide = swiper.slides[swiper.previousIndex];
-
-      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      if (!prefersReducedMotion) {
-        // 1. Outgoing slide depth blur transition
-        if (previousSlide) {
-          const prevBg = previousSlide.querySelector('.full-bg-img, .full-bg-video');
-          const prevTexts = previousSlide.querySelectorAll('.slide-subheading, .slide-heading, .slide-description');
-
-          if (prevBg) {
-            gsap.to(prevBg, { scale: 0.95, filter: 'blur(4px)', duration: 0.8, ease: 'power2.inOut', overwrite: 'auto' });
-          }
-          if (prevTexts.length) {
-            gsap.to(prevTexts, { opacity: 0, y: -20, duration: 0.4, ease: 'power1.in', overwrite: 'auto' });
-          }
-        }
-
-        // 2. Incoming slide - Depth blur & Staggered Reveal
-        if (activeSlide) {
-          const bg = activeSlide.querySelector('.full-bg-img, .full-bg-video');
-          const texts = activeSlide.querySelectorAll('.slide-subheading, .slide-heading, .slide-description');
-          const textContainer = activeSlide.querySelector('.slide-text-content');
-
-          // Background - scales down from 1.05 and sharpens
-          if (bg) {
-            gsap.fromTo(bg,
-              { scale: 1.05, filter: 'blur(8px)', opacity: 0.8 },
-              { scale: 1, filter: 'blur(0px)', opacity: 1, duration: 1.6, ease: 'power3.out', overwrite: 'auto' }
-            );
-          }
-
-          // Parallax effect on the text container
-          if (textContainer) {
-            gsap.fromTo(textContainer,
-              { x: 30 },
-              { x: 0, duration: 1.6, ease: 'power3.out', overwrite: 'auto' }
-            );
-          }
-
-          // Staggered text reveal with spring-like physics
-          if (texts.length) {
-            gsap.fromTo(texts,
-              { y: 40, opacity: 0, filter: 'blur(4px)' },
-              { y: 0, opacity: 1, filter: 'blur(0px)', duration: 1.2, stagger: 0.12, ease: 'back.out(1.2)', delay: 0.2, overwrite: 'auto' }
-            );
-          }
-        }
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        animateSlideOut(swiper.slides[swiper.previousIndex]);
+        animateSlideIn(swiper.slides[swiper.activeIndex]);
       }
     });
 
-    // Trigger initial animation for the first slide on load
+    // Initial animation for slide 0
     setTimeout(() => {
       if (mainEl.swiper) {
-        mainEl.swiper.emit('slideChange');
+        animateSlideIn(mainEl.swiper.slides[mainEl.swiper.activeIndex]);
       }
-    }, 100);
+    }, 120);
   }
 
   setActiveSlide(index: number) {

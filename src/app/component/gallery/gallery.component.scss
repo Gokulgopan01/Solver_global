@@ -1,4 +1,4 @@
-$color-warm-gold: #FFB74D;
+﻿$color-warm-gold: #FFB74D;
 $color-warm-gold-glow: rgba(255, 183, 77, 0.4);
 $transition-smooth: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -9,6 +9,505 @@ $transition-smooth: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   overflow: hidden;
   background-color: #000;
   box-sizing: border-box;
+}
+
+// â”€â”€ Minimal Gallery Header â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+.gallery-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 40px;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 100%);
+  pointer-events: auto;
+
+  @media (max-width: 768px) {
+    padding: 14px 20px;
+  }
+}
+
+.gallery-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  text-decoration: none;
+
+  .gallery-logo-img {
+    height: 38px;
+    width: auto;
+    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.5));
+
+    @media (max-width: 768px) {
+      height: 30px;
+    }
+  }
+
+  .gallery-logo-text {
+    font-family: var(--font-heading, 'Outfit', sans-serif);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.5px;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+
+    @media (max-width: 480px) {
+      font-size: 1rem;
+    }
+  }
+}
+
+.gallery-home-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  font-size: 1.15rem;
+  text-decoration: none;
+  transition: $transition-smooth;
+
+  &:hover {
+    background: rgba(255, 183, 77, 0.3);
+    border-color: $color-warm-gold;
+    color: $color-warm-gold;
+    transform: scale(1.1);
+    box-shadow: 0 0 20px rgba(255, 183, 77, 0.35);
+  }
+
+  @media (max-width: 768px) {
+    width: 40px;
+    height: 40px;
+    font-size: 1rem;
+  }
+}
+
+
+// ── Main background image / video — GSAP owns ALL animation, NO CSS transitions ──
+.full-bg-img,
+.full-bg-video {
+  // No will-change, no CSS transition — GSAP handles everything
+  display: block;
+}
+
+// Main background swiper covering the entire viewport
+.main-swiper {
+  position: absolute;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+
+  swiper-slide {
+    overflow: hidden;
+    // ⚠ No CSS transition or filter here — these fight GSAP and cause vibration
+  }
+}
+
+.full-slide-bg {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+
+  .full-bg-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    // No transform transition — GSAP animates scale via Ken Burns
+  }
+}
+
+// ── Slide Text Content Overlay ────────────────────────────────────────────────
+// GSAP sets opacity/y/clipPath on individual children; no CSS animation here
+.slide-text-content {
+  position: absolute;
+  bottom: 150px;
+  left: 80px;
+  z-index: 5;
+  text-align: left;
+  max-width: 580px;
+  color: white;
+  // No transform or transition — GSAP owns it
+
+  @media (max-width: 992px) {
+    bottom: 230px;
+    left: 40px;
+    right: 40px;
+    max-width: 100%;
+  }
+
+  @media (max-width: 768px) {
+    bottom: 280px;
+    left: 20px;
+    right: 20px;
+  }
+
+  .slide-subheading {
+    font-family: var(--font-primary, 'Inter', sans-serif);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 4.5px;
+    text-transform: uppercase;
+    color: $color-warm-gold;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
+    margin-bottom: 0.65rem;
+    display: block;
+    // opacity / y set by GSAP; no CSS animation
+  }
+
+  .slide-heading {
+    font-family: var(--font-heading, 'Outfit', sans-serif);
+    font-size: clamp(2.4rem, 5vw, 4.2rem);
+    font-weight: 800;
+    color: #fff;
+    margin: 0 0 1rem 0;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    line-height: 1.0;
+    text-shadow: 0 2px 20px rgba(0, 0, 0, 0.75);
+    // opacity / y / clipPath set by GSAP
+  }
+
+  .slide-description {
+    font-family: var(--font-primary, 'Inter', sans-serif);
+    font-size: 1.0rem;
+    font-weight: 400;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.82);
+    margin: 0;
+    max-width: 480px;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+    // opacity / y / clipPath set by GSAP
+  }
+}
+
+
+.video-wrapper {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.full-bg-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  position: absolute;
+  inset: 0;
+  // No will-change — GSAP handles compositing
+}
+
+// ── Slide counter line (thin gold progress line under header) ─────────────────
+.slide-progress-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 2px;
+  background: $color-warm-gold;
+  z-index: 25;
+  transition: width 5.5s linear;
+}
+
+// Carousel Navigation Arrows Container (bottom-left)
+.nav-arrows-container {
+  position: absolute;
+  bottom: 80px;
+  left: 80px;
+  display: flex;
+  gap: 15px;
+  z-index: 10;
+
+  @media (max-width: 992px) {
+    bottom: 160px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  @media (max-width: 768px) {
+    display: none;
+  }
+}
+
+// Navigation Buttons
+.nav-btn {
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  color: white;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  outline: none;
+
+  &:hover {
+    background: rgba(255, 183, 77, 0.35);
+    border-color: $color-warm-gold;
+    color: $color-warm-gold;
+    transform: scale(1.1);
+    box-shadow: 0 0 15px rgba(255, 183, 77, 0.3);
+  }
+
+  @media (max-width: 768px) {
+    width: 45px;
+    height: 45px;
+    font-size: 1.1rem;
+  }
+}
+
+// ── BOTTOM THUMBNAIL CAROUSEL — untouched ────────────────────────────────────
+.bottom-carousel-container.right-aligned {
+  position: absolute;
+  bottom: 100px;
+  right: 80px;
+  width: 50vw;
+  max-width: 850px;
+  height: 160px;
+  z-index: 8;
+  pointer-events: auto;
+  left: auto;
+  transform: none;
+
+  @media (max-width: 1200px) {
+    right: 40px;
+    width: 45vw;
+  }
+
+  @media (max-width: 992px) {
+    bottom: 70px;
+    right: 50%;
+    transform: translateX(50%);
+    width: 88%;
+    height: 110px;
+  }
+
+  .thumbs-swiper {
+    width: 100%;
+    height: 100%;
+    padding: 10px 0;
+    overflow: visible;
+  }
+
+  @media (max-width: 768px) {
+    bottom: 145px;
+  }
+
+  swiper-slide {
+    height: 140px;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+
+    @media (max-width: 1200px) {
+      height: 115px;
+    }
+
+    @media (max-width: 992px) {
+      height: 95px;
+    }
+  }
+}
+
+.thumbnail-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  cursor: pointer;
+  opacity: 0.65;
+  transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  background: #000;
+
+  &:hover {
+    opacity: 0.92;
+    transform: translateY(-4px);
+
+    .thumb-image {
+      transform: scale(1.08);
+    }
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 70%;
+    height: 100%;
+    background: linear-gradient(120deg,
+        transparent,
+        rgba(255, 255, 255, 0.25),
+        transparent);
+    transform: skewX(-25deg);
+    transition: 0.8s;
+    z-index: 2;
+  }
+
+  &:hover::before {
+    left: 140%;
+  }
+
+  &.active {
+    opacity: 1;
+    border-color: $color-warm-gold;
+
+    box-shadow:
+      0 0 0 1px rgba(255, 210, 120, 0.35),
+      0 0 25px rgba(255, 190, 90, 0.35);
+
+    transform: translateY(-10px) scale(1.08);
+    z-index: 5;
+
+    .thumb-card-overlay {
+      background: linear-gradient(to top,
+          rgba(15, 10, 5, 0.92) 0%,
+          rgba(15, 10, 5, 0.05) 100%);
+    }
+
+    .thumb-image {
+      transform: scale(1.14);
+    }
+
+    .thumb-card-text {
+      color: $color-warm-gold;
+      font-weight: 700;
+    }
+  }
+
+  .thumb-img-container {
+    width: 100%;
+    height: 100%;
+
+    .thumb-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .thumb-card-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 0.8rem 0.6rem 0.5rem 0.6rem;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 100%);
+    box-sizing: border-box;
+    transition: background 0.4s;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    height: 60%;
+
+    .thumb-card-text {
+      font-family: var(--font-primary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.95);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+      letter-spacing: 0.5px;
+    }
+  }
+}
+
+// ── Lightbox Overlay ──────────────────────────────────────────────────────────
+.lightbox {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(12, 9, 7, 0.96);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  cursor: zoom-out;
+  animation: fadeIn 0.4s ease-out;
+
+  .lightbox-content {
+    position: relative;
+    max-width: 90%;
+    max-height: 85%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    img {
+      max-width: 100%;
+      max-height: 80vh;
+      object-fit: contain;
+      border-radius: 16px;
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6);
+      animation: scaleUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  }
+
+  .close-btn {
+    position: absolute;
+    top: -50px;
+    right: 0;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 3rem;
+    cursor: pointer;
+    line-height: 1;
+    transition: color 0.3s, transform 0.3s;
+
+    &:hover {
+      color: $color-warm-gold;
+      transform: scale(1.1);
+    }
+  }
+}
+
+// Animations
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scaleUp {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 // ── Minimal Gallery Header ──────────────────────────────────────────────────
@@ -93,10 +592,11 @@ $transition-smooth: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 
+// â”€â”€ Main background image / video â€” GSAP owns ALL animation, NO CSS transitions â”€â”€
 .full-bg-img,
 .full-bg-video {
-  will-change: transform, filter;
-  transition: filter 0.8s ease;
+  // No will-change, no CSS transition â€” GSAP handles everything
+  display: block;
 }
 
 // Main background swiper covering the entire viewport
@@ -109,25 +609,9 @@ $transition-smooth: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 
   swiper-slide {
     overflow: hidden;
-    transition: opacity 1s ease;
-
-    &.swiper-slide-next {
-      filter: blur(2px);
-    }
-
-    // Slide leaving to left — push back with scale
-    &.swiper-slide-prev {
-      filter: blur(1px);
-    }
-
-    &.swiper-slide-active {
-      filter: blur(0px);
-      transition: filter 0.6s ease;
-    }
+    // âš  No CSS transition or filter here â€” these fight GSAP and cause vibration
   }
 }
-
-
 
 .full-slide-bg {
   width: 100%;
@@ -140,20 +624,21 @@ $transition-smooth: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
     width: 100%;
     height: 100%;
     object-fit: cover;
-    will-change: transform;
-    transition: transform 1.5s ease;
+    // No transform transition â€” GSAP animates scale via Ken Burns
   }
 }
 
-// Slide Text Content Overlay (Animate via GSAP)
+// â”€â”€ Slide Text Content Overlay â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// GSAP sets opacity/y/clipPath on individual children; no CSS animation here
 .slide-text-content {
   position: absolute;
-  bottom: 140px; // Elevated to make room for arrows below
+  bottom: 150px;
   left: 80px;
   z-index: 5;
   text-align: left;
-  max-width: 600px;
+  max-width: 580px;
   color: white;
+  // No transform or transition â€” GSAP owns it
 
   @media (max-width: 992px) {
     bottom: 230px;
@@ -169,45 +654,41 @@ $transition-smooth: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .slide-subheading {
-    font-family: var(--font-primary);
-    font-size: 0.9rem;
-    font-weight: 700;
-    letter-spacing: 3px;
+    font-family: var(--font-primary, 'Inter', sans-serif);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 4.5px;
     text-transform: uppercase;
     color: $color-warm-gold;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9), 0 1px 3px rgba(0, 0, 0, 0.9);
-    margin-bottom: 0.5rem;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
+    margin-bottom: 0.65rem;
     display: block;
+    // opacity / y set by GSAP; no CSS animation
   }
 
   .slide-heading {
-    font-family: var(--font-heading);
-    font-size: 3.5rem;
+    font-family: var(--font-heading, 'Outfit', sans-serif);
+    font-size: clamp(2.4rem, 5vw, 4.2rem);
     font-weight: 800;
-    color: white;
+    color: #fff;
     margin: 0 0 1rem 0;
     text-transform: uppercase;
-    letter-spacing: 1.5px;
-    line-height: 1.1;
-    text-shadow: 0 3px 15px rgba(0, 0, 0, 0.9), 0 1px 4px rgba(0, 0, 0, 0.9);
-
-    @media (max-width: 768px) {
-      font-size: 2.2rem;
-    }
+    letter-spacing: 1px;
+    line-height: 1.0;
+    text-shadow: 0 2px 20px rgba(0, 0, 0, 0.75);
+    // opacity / y / clipPath set by GSAP
   }
 
   .slide-description {
-    font-family: var(--font-primary);
-    font-size: 1.15rem;
-    font-weight: 500;
-    line-height: 1.6;
-    color: rgba(255, 255, 255, 0.9);
+    font-family: var(--font-primary, 'Inter', sans-serif);
+    font-size: 1.0rem;
+    font-weight: 400;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.82);
     margin: 0;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9), 0 1px 3px rgba(0, 0, 0, 0.9);
-
-    @media (max-width: 768px) {
-      font-size: 0.95rem;
-    }
+    max-width: 480px;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+    // opacity / y / clipPath set by GSAP
   }
 }
 
@@ -223,11 +704,20 @@ $transition-smooth: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   height: 100%;
   object-fit: cover;
   object-position: center center;
-
   position: absolute;
   inset: 0;
+  // No will-change â€” GSAP handles compositing
+}
 
-  will-change: transform;
+// â”€â”€ Slide counter line (thin gold progress line under header) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+.slide-progress-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 2px;
+  background: $color-warm-gold;
+  z-index: 25;
+  transition: width 5.5s linear;
 }
 
 // Carousel Navigation Arrows Container (bottom-left)
@@ -283,7 +773,7 @@ $transition-smooth: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-// Horizontal Thumbnail Swiper placed at the bottom-right corner
+// â”€â”€ BOTTOM THUMBNAIL CAROUSEL â€” untouched â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 .bottom-carousel-container.right-aligned {
   position: absolute;
   bottom: 100px;
@@ -321,7 +811,7 @@ $transition-smooth: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   swiper-slide {
-    height: 140px; // More height for cards as requested
+    height: 140px;
     transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 
     @media (max-width: 1200px) {
@@ -334,18 +824,12 @@ $transition-smooth: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-.main-swiper swiper-slide {
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
-}
-
 .thumbnail-card {
   position: relative;
   width: 100%;
   height: 100%;
-  // border-radius: 18px;
   overflow: hidden;
   cursor: pointer;
-  // border: 2px solid rgba(255, 255, 255, 0.2);
   opacity: 0.65;
   transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
@@ -388,8 +872,8 @@ $transition-smooth: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
       0 0 0 1px rgba(255, 210, 120, 0.35),
       0 0 25px rgba(255, 190, 90, 0.35);
 
-    transform: translateY(-10px) scale(1.08); // enlarged active card
-    z-index: 5; // keep it above others
+    transform: translateY(-10px) scale(1.08);
+    z-index: 5;
 
     .thumb-card-overlay {
       background: linear-gradient(to top,
@@ -447,7 +931,7 @@ $transition-smooth: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-// Lightbox Overlay
+// â”€â”€ Lightbox Overlay â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 .lightbox {
   position: fixed;
   top: 0;
@@ -521,5 +1005,6 @@ $transition-smooth: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 
   to {
     opacity: 1;
+    transform: scale(1);
   }
 }
